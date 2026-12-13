@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Greiner Packaging 2027</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Great+Vibes&family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* === БАЗОВЫЕ СТИЛИ === */
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Montserrat', sans-serif; background: #1a0505; color: #333; overflow-x: hidden; padding-bottom: 40px; }
+    
+    /* === ПАНЕЛЬ ЗАГРУЗКИ (МОБИЛЬНАЯ) === */
+    #adminPanel { background: #fff; padding: 15px; text-align: center; border-bottom: 4px solid #d4a843; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    #adminPanel h3 { font-size: 14px; color: #6b1a1a; margin-bottom: 10px; }
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+    .upload-item { background: #f9f9f9; padding: 10px; border-radius: 8px; border: 1px solid #eee; }
+    .upload-item label { display: block; font-size: 10px; font-weight: bold; margin-bottom: 5px; color: #555; }
+    .upload-item input { font-size: 10px; width: 100%; }
+    .btn-save { background: #28a745; color: white; border: none; padding: 12px; width: 100%; border-radius: 8px; font-weight: bold; font-size: 14px; cursor: pointer; margin-bottom: 10px; }
+    .btn-hide { background: #eee; color: #333; border: none; padding: 8px; width: 100%; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .status-msg { color: green; font-size: 12px; font-weight: bold; margin-top: 10px; display: none; }
+
+    /* === КОНТЕЙНЕР === */
+    .container { max-width: 500px; margin: 0 auto; background: #faf7f4; min-height: 100vh; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+
+    /* === ШАПКА === */
+    .hero { background: linear-gradient(rgba(107,26,26,0.85), rgba(107,26,26,0.85)), url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?w=500') center/cover; padding: 40px 20px; text-align: center; color: white; }
+    .logo-svg { width: 180px; margin-bottom: 15px; fill: white; }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 5px; }
+    .hero .script { font-family: 'Great Vibes', cursive; font-size: 32px; color: #d4a843; margin-bottom: 5px; }
+    .hero .year { font-size: 28px; font-weight: 900; letter-spacing: 3px; }
+
+    /* === ПОЗДРАВЛЕНИЕ === */
+    .greeting { background: white; margin: 15px; padding: 20px; border-radius: 12px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .greeting h2 { font-family: 'Playfair Display', serif; color: #6b1a1a; font-size: 20px; margin-bottom: 10px; }
+    .greeting p { font-size: 14px; line-height: 1.6; color: #555; margin-bottom: 15px; text-align: left; }
+    .signature { font-family: 'Great Vibes', cursive; font-size: 24px; color: #8b1e1e; margin-top: 15px; }
+
+    /* === КНОПКА САЙТА === */
+    .company-link-wrap { text-align: center; margin: 0 15px 20px 15px; }
+    .btn-company { display: block; background: #cc0000; color: white; padding: 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 14px; box-shadow: 0 4px 10px rgba(204,0,0,0.3); }
+
+    /* === ВОСПОМИНАНИЯ === */
+    .memories { background: #1a0505; padding: 30px 15px; text-align: center; }
+    .memories h2 { font-family: 'Playfair Display', serif; color: #d4a843; font-size: 22px; margin-bottom: 20px; }
+    .photo-card { position: relative; margin-bottom: 20px; border-radius: 10px; overflow: hidden; background: #333; min-height: 200px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .photo-card img { width: 100%; display: block; object-fit: cover; }
+    .photo-placeholder { color: #777; font-size: 12px; padding: 20px; }
+    .card-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); padding: 15px; text-align: left; }
+    .card-title { font-family: 'Playfair Display', serif; font-size: 16px; color: white; margin-bottom: 5px; }
+    .card-desc { font-size: 11px; color: #ccc; }
+
+    /* === ДЕД МОРОЗ И АНЕКДОТЫ === */
+    .santa-block { background: #2a0505; padding: 30px 15px; text-align: center; }
+    .santa-block h2 { font-family: 'Playfair Display', serif; color: #d4a843; font-size: 20px; margin-bottom: 20px; }
+    .santa-img-container { display: inline-block; margin-bottom: 20px; cursor: pointer; }
+    .santa-img-container img { width: 180px; border-radius: 10px; border: 2px solid #d4a843; background: white; }
+    .joke-box { background: rgba(255,255,255,0.1); border: 1px solid #d4a843; padding: 15px; border-radius: 8px; color: white; font-size: 13px; font-style: italic; cursor: pointer; }
+    .joke-box span { display: block; margin-top: 10px; font-weight: bold; color: #d4a843; font-style: normal; }
+
+    /* === ФОТОАЛЬБОМ КОЛЛЕГ (ЯНДЕКС) === */
+    .user-album { background: #f0ebe4; padding: 30px 15px; text-align: center; }
+    .user-album h3 { font-family: 'Playfair Display', serif; color: #6b1a1a; font-size: 20px; margin-bottom: 10px; }
+    .user-album p { font-size: 12px; color: #666; margin-bottom: 20px; }
+    .upload-area { background: white; border: 2px dashed #8b1e1e; border-radius: 10px; padding: 25px 15px; margin-bottom: 15px; cursor: pointer; }
+    .upload-area span { display: block; font-weight: bold; color: #6b1a1a; font-size: 14px; }
+    .upload-area small { color: #888; font-size: 10px; }
+    #userFileInput { display: none; }
+    .user-preview-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 15px; }
+    .user-preview-item { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; }
+    .user-preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .user-preview-item button { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.6); color: white; border: none; width: 18px; height: 18px; border-radius: 50%; font-size: 10px; cursor: pointer; }
+    .btn-yandex { display: block; background: #ffcc00; color: #333; padding: 12px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 14px; margin-top: 10px; }
+
+    /* === СОЦСЕТИ === */
+    .socials { background: #111; padding: 30px 15px; text-align: center; }
+    .socials h3 { color: #d4a843; font-size: 18px; margin-bottom: 20px; }
+    .qr-row { display: flex; justify-content: space-between; gap: 10px; }
+    .qr-item { background: #222; padding: 10px; border-radius: 8px; width: 48%; }
+    .qr-item img { width: 100%; background: white; padding: 5px; border-radius: 5px; margin-bottom: 10px; }
+    .qr-item div { font-size: 10px; color: #aaa; margin-bottom: 5px; }
+    .qr-item a { display: block; text-decoration: none; color: white; font-size: 11px; padding: 6px; border-radius: 15px; font-weight: bold; }
+    .btn-tg { background: #2AABEE; }
+    .btn-vk { background: #0077FF; }
+
+    /* === ФУТЕР === */
+    footer { background: #6b1a1a; color: rgba(255,255,255,0.7); text-align: center; padding: 20px 15px; font-size: 11px; }
+    footer a { color: #d4a843; text-decoration: none; }
+
+    /* === МОДАЛЬНЫЕ ОКНА === */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay img { max-width: 100%; max-height: 80vh; border-radius: 5px; }
+    .modal-close { position: absolute; top: 15px; right: 20px; color: white; font-size: 30px; cursor: pointer; z-index: 2001; }
+    
+    #jokeModalContent { background: #3d0a0a; border: 2px solid #d4a843; border-radius: 15px; padding: 25px 20px; width: 100%; text-align: center; color: white; }
+    #jokeModalContent h3 { color: #d4a843; font-family: 'Playfair Display', serif; margin-bottom: 15px; font-size: 18px; }
+    #jokeModalContent p { font-size: 14px; line-height: 1.5; margin-bottom: 15px; }
+    #jokeModalContent .punch { color: #d4a843; font-weight: bold; font-size: 15px; }
+    .btn-next-joke { background: #d4a843; color: #6b1a1a; border: none; padding: 12px 20px; border-radius: 25px; font-weight: bold; width: 100%; margin-top: 10px; font-size: 14px; }
+
+    /* === СНЕЖИНКИ === */
+    .snowflakes { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 999; overflow: hidden; }
+    .snowflake { position: absolute; top: -20px; color: white; font-size: 12px; opacity: 0.6; animation: fall linear infinite; }
+    @keyframes fall { 0% { transform: translateY(-20px); } 100% { transform: translateY(100vh); } }
+  </style>
+</head>
+<body>
+
+<!-- ПАНЕЛЬ ЗАГРУЗКИ ГЛАВНЫХ ФОТО -->
+<div id="adminPanel">
+  <h3>⚙️ ЗАГРУЗКА ФОТО (Сделай 1 раз)</h3>
+  <div class="upload-grid">
+    <div class="upload-item"><label>1. Команда</label><input type="file" id="file1" accept="image/*"></div>
+    <div class="upload-item"><label>2. Молодые</label><input type="file" id="file2" accept="image/*"></div>
+    <div class="upload-item"><label>3. Природа</label><input type="file" id="file3" accept="image/*"></div>
+    <div class="upload-item"><label>4. Дед Мороз</label><input type="file" id="file4" accept="image/*"></div>
+  </div>
+  <button class="btn-save" onclick="saveImages()">💾 СОХРАНИТЬ В ПАМЯТЬ</button>
+  <button class="btn-hide" onclick="document.getElementById('adminPanel').style.display='none'">Скрыть панель и смотреть сайт</button>
+  <div id="statusMsg" class="status-msg">✅ Сохранено! Можно скрыть панель.</div>
+</div>
+
+<!-- СНЕЖИНКИ -->
+<div class="snowflakes" id="snowflakes"></div>
+
+<!-- ЛАЙТБОКС ДЛЯ ФОТО -->
+<div id="lightbox" class="modal-overlay" onclick="closeModals()">
+  <span class="modal-close">&times;</span>
+  <img id="lightboxImg" src="">
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО ДЛЯ АНЕКДОТОВ -->
+<div id="jokeModal" class="modal-overlay" onclick="closeModals()">
+  <span class="modal-close" onclick="closeModals()">&times;</span>
+  <div id="jokeModalContent" onclick="event.stopPropagation()">
+    <div style="font-size: 40px; margin-bottom: 10px;">🎅</div>
+    <h3 id="jokeTitle">Анекдот</h3>
+    <p id="jokeText"></p>
+    <p id="jokePunch" class="punch"></p>
+    <button class="btn-next-joke" onclick="showRandomJoke()">😂 Ещё один!</button>
+  </div>
+</div>
+
+<div class="container">
+  
+  <!-- HERO -->
+  <div class="hero">
+    <svg class="logo-svg" viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg">
+      <path d="M148 8 Q158 2 165 8 Q168 12 163 16 Q157 20 150 16 Q146 13 148 8Z" fill="#cc0000"/>
+      <text x="50%" y="48" text-anchor="middle" font-family="Arial Black" font-size="38" font-weight="900" fill="white">greiner</text>
+      <text x="50%" y="70" text-anchor="middle" font-family="Arial" font-size="18" fill="rgba(255,255,255,0.9)">packaging</text>
+    </svg>
+    <h1>С Новым Годом,</h1>
+    <div class="script">Дорогие Коллеги!</div>
+    <div class="year">2027</div>
+  </div>
+
+  <!-- GREETING -->
+  <div class="greeting">
+    <h2>Команда Greiner Packaging</h2>
+    <div class="script" style="font-family: 'Great Vibes'; font-size: 24px; color: #8b1e1e; margin-bottom: 15px;">поздравляет вас!</div>
+    <p>Дорогой коллега! Сегодня — 22 декабря — мы собрались все вместе, чтобы отметить этот замечательный год и поприветствовать новый! Пусть предстоящий год будет наполнен важными проектами, крепкой командой и большими победами.</p>
+    <p>В наступающем 2027 году желаем вам неиссякаемой энергии, амбициозных целей, которые обязательно сбудутся, и тёплых моментов рядом с близкими.</p>
+    <p>Спасибо, что вы — часть нашей команды. Вместе мы делаем большую работу. 🎁</p>
+    <div class="signature">С любовью, ваш Greiner Packaging ❤️</div>
+  </div>
+
+  <!-- COMPANY LINK -->
+  <div class="company-link-wrap">
+    <a href="https://www.greiner-gpi.com/ru" target="_blank" class="btn-company">🌐 Перейти на сайт Greiner GPI</a>
+  </div>
+
+  <!-- MEMORIES -->
+  <div class="memories">
+    <h2>📸 Наши Воспоминания</h2>
+    
+    <div class="photo-card" onclick="openLightbox('img1')">
+      <img id="img1" src="" style="display:none;">
+      <div class="photo-placeholder" id="ph1">Фото 1 не загружено<br><small>Используй панель сверху</small></div>
+      <div class="card-overlay">
+        <div class="card-title">Наша Производственная Команда</div>
+        <div class="card-desc">Люди, которые каждый день создают качественную упаковку.</div>
+      </div>
+    </div>
+
+    <div class="photo-card" onclick="openLightbox('img2')">
+      <img id="img2" src="" style="display:none;">
+      <div class="photo-placeholder" id="ph2">Фото 2 не загружено<br><small>Используй панель сверху</small></div>
+      <div class="card-overlay">
+        <div class="card-title">Молодое Поколение GPI</div>
+        <div class="card-desc">Стажёры и молодые специалисты — будущее компании!</div>
+      </div>
+    </div>
+
+    <div class="photo-card" onclick="openLightbox('img3')">
+      <img id="img3" src="" style="display:none;">
+      <div class="photo-placeholder" id="ph3">Фото 3 не загружено<br><small>Используй панель сверху</small></div>
+      <div class="card-overlay">
+        <div class="card-title">Летний Корпоратив</div>
+        <div class="card-desc">Тёплые дни, природа и вся команда вместе.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SANTA & JOKES -->
+  <div class="santa-block">
+    <h2>🍷 Дед Мороз Передал Привет!</h2>
+    <div class="santa-img-container" onclick="showRandomJoke()">
+      <img id="img4" src="https://via.placeholder.com/200x250?text=Загрузи+Деда+Мороза" alt="Дед Мороз">
+    </div>
+    <div class="joke-box" onclick="showRandomJoke()">
+      «Нажми на меня или на Деда Мороза, чтобы услышать тост!» 🥂
+    </div>
+  </div>
+
+  <!-- USER ALBUM & YANDEX -->
+  <div class="user-album">
+    <h3>📸 Фотоальбом Корпоратива</h3>
+    <p>Загрузи свои лучшие моменты с телефона! Они сохранятся в браузере.</p>
+    
+    <div class="upload-area" onclick="document.getElementById('userFileInput').click()">
+      <span>📷 Нажми, чтобы добавить фото</span>
+      <small>JPG, PNG (сохранится только у тебя)</small>
+    </div>
+    <input type="file" id="userFileInput" multiple accept="image/*" onchange="handleUserFiles(this.files)">
+    
+    <div class="user-preview-grid" id="userPreviewGrid"></div>
+    
+    <a href="https://yadi.sk/d/" target="_blank" class="btn-yandex">📁 Открыть Яндекс.Диск / Фотки</a>
+  </div>
+
+  <!-- SOCIALS -->
+  <div class="socials">
+    <h3>🙋 Связаться с автором</h3>
+    <div class="qr-row">
+      <div class="qr-item">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://t.me/ByoJulia" alt="QR TG">
+        <div>Telegram</div>
+        <a href="https://t.me/ByoJulia" target="_blank" class="btn-tg">@ByoJulia</a>
+      </div>
+      <div class="qr-item">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://vk.ru/mikabay1" alt="QR VK">
+        <div>ВКонтакте</div>
+        <a href="https://vk.ru/mikabay1" target="_blank" class="btn-vk">mikabay1</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p><a href="https://www.greiner-gpi.com/ru" target="_blank">greiner-gpi.com/ru</a></p>
+    <p>© 2026 Greiner Packaging International GmbH.</p>
+    <p style="margin-top: 10px; font-size: 0.7rem; opacity: 0.5;">Страница создана с ❤️</p>
+  </footer>
+
+</div>
+
+<script>
+  // === АНЕКДОТЫ ===
+  const jokes = [
+    { title: "Дед Мороз и HR", text: "Дед Мороз приходит в офис Greiner Packaging и спрашивает у HR:", punch: "— А кто у вас тут самый хороший сотрудник?\nHR: — Все!\nДед Мороз: — Тогда я ухожу, мне тут делать нечего! 😄" },
+    { title: "Корпоратив 22-го", text: "Почему Дед Мороз специально прилетел 22 декабря?", punch: "— Потому что пропустить корпоратив Greiner Packaging — это преступление против праздничного настроения! 🥂" },
+    { title: "Упаковка", text: "Что сказал Дед Мороз, когда увидел продукцию Greiner Packaging?", punch: "— Наконец-то упаковка, в которую хочется положить что-то достойное! 🎁" },
+    { title: "Олени", text: "Почему олени Деда Мороза завидуют сотрудникам Greiner Packaging?", punch: "— Потому что те работают с умной упаковкой, а они — таскают сани весь год без выходных! 🛷" },
+    { title: "Тост", text: "Дед Мороз поднимает бокал 22 декабря и говорит:", punch: "— Всех бухающих товарищей поздравляю с наступающим! Но только после того, как закончите отчёт за квартал! 📊🍾" }
+  ];
+
+  function showRandomJoke() {
+    const joke = jokes[Math.floor(Math.random() * jokes.length)];
+    document.getElementById('jokeTitle').innerText = joke.title;
+    document.getElementById('jokeText').innerText = joke.text;
+    document.getElementById('jokePunch').innerText = joke.punch;
+    document.getElementById('jokeModal').style.display = 'flex';
+  }
+
+  // === ЛОГИКА ГЛАВНЫХ ФОТО (ПАНЕЛЬ) ===
+  function saveImages() {
+    const inputs = ['file1', 'file2', 'file3', 'file4'];
+    let processed = 0;
+    let totalSelected = inputs.filter(i => document.getElementById(i).files.length > 0).length;
+
+    if(totalSelected === 0) { alert("Выберите хотя бы одно фото!"); return; }
+
+    inputs.forEach((id, index) => {
+      const fileInput = document.getElementById(id);
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          localStorage.setItem('greiner_photo_' + (index + 1), e.target.result);
+          updateImageOnPage(index + 1, e.target.result);
+          processed++;
+          if (processed === totalSelected) {
+            document.getElementById('statusMsg').style.display = 'block';
+          }
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+      }
+    });
+  }
+
+  function updateImageOnPage(num, src) {
+    const img = document.getElementById('img' + num);
+    const ph = document.getElementById('ph' + num);
+    if (img) { img.src = src; img.style.display = 'block'; }
+    if (ph) ph.style.display = 'none';
+  }
+
+  function loadSavedImages() {
+    for (let i = 1; i <= 4; i++) {
+      const saved = localStorage.getItem('greiner_photo_' + i);
+      if (saved) updateImageOnPage(i, saved);
+    }
+  }
+
+  // === ЛОГИКА ФОТОАЛЬБОМА КОЛЛЕГ ===
+  let userPhotos = JSON.parse(localStorage.getItem('greiner_user_photos') || '[]');
+  
+  function renderUserPreviews() {
+    const grid = document.getElementById('userPreviewGrid');
+    grid.innerHTML = '';
+    userPhotos.forEach((src, i) => {
+      const div = document.createElement('div');
+      div.className = 'user-preview-item';
+      div.innerHTML = `<img src="${src}"><button onclick="removeUserPhoto(${i})">✕</button>`;
+      grid.appendChild(div);
+    });
+  }
+
+  function handleUserFiles(files) {
+    Array.from(files).forEach(file => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        userPhotos.push(e.target.result);
+        try { localStorage.setItem('greiner_user_photos', JSON.stringify(userPhotos)); } catch(e){}
+        renderUserPreviews();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('userFileInput').value = '';
+  }
+
+  function removeUserPhoto(index) {
+    userPhotos.splice(index, 1);
+    try { localStorage.setItem('greiner_user_photos', JSON.stringify(userPhotos)); } catch(e){}
+    renderUserPreviews();
+  }
+
+  // === МОДАЛЬНЫЕ ОКНА ===
+  function openLightbox(imgId) {
+    const src = document.getElementById(imgId).src;
+    if (!src || src.includes('placeholder')) return;
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').style.display = 'flex';
+  }
+
+  function closeModals() {
+    document.getElementById('lightbox').style.display = 'none';
+    document.getElementById('jokeModal').style.display = 'none';
+  }
+
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeModals(); });
+
+  // === СНЕЖИНКИ ===
+  (function() {
+    const container = document.getElementById('snowflakes');
+    for(let i=0; i<30; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = '❄';
+      flake.style.left = Math.random() * 100 + '%';
+      flake.style.animationDuration = (Math.random() * 5 + 5) + 's';
+      flake.style.opacity = Math.random();
+      container.appendChild(flake);
+    }
+  })();
+
+  window.onload = () => {
+    loadSavedImages();
+    renderUserPreviews();
+  };
+</script>
+
+</body>
+</html>
